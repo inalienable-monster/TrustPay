@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Database & Data
+*.db
+*.sqlite
+*.sqlite3
+data/*
+!data/.gitkeep
+
+# ML Artifacts
+ml/artifacts/*.joblib
+ml/artifacts/*.pkl
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

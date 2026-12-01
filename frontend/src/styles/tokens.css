@@ -1,0 +1,32 @@
+:root {
+  /* Surface & Canvas Tokens */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+
+  /* Border Tokens */
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Typography Tokens */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Brand & Action Tokens */
+  --accent-primary: #1d4ed8;
+  --accent-primary-hover: #1e40af;
+
+  /* Semantic Risk Status Tokens */
+  --status-low: #15803d;
+  --status-low-bg: #f0fdf4;
+  --status-low-border: #bbf7d0;
+
+  --status-medium: #b45309;
+  --status-medium-bg: #fffbeb;
+  --status-medium-border: #fde68a;
+
+  --status-high: #b91c1c;
+  --status-high-bg: #fef2f2;
+  --status-high-border: #fecaca;
+}
