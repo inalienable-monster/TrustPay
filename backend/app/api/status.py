@@ -1,20 +1,22 @@
-from flask import jsonify
+from flask import current_app, jsonify
 
 from . import api_bp
 
 
 @api_bp.get("/status")
 def system_status():
-    """Return foundational environment and module readiness metadata."""
+    """Return environment, database dialect, and ML module readiness."""
+    db = current_app.extensions["db"]
     return jsonify(
         {
-            "phase": "Phase 1 — Project Setup & Design Foundation",
+            "phase": "Phase 6 — Backend and Database Development",
             "api_version": "v1",
+            "database_dialect": db.cfg.dialect,
             "modules": {
                 "backend": "ready",
-                "database": "planned_phase_2",
-                "ml_engine": "planned_phase_3",
-                "risk_scoring": "planned_phase_4",
+                "database": "ready",
+                "ml_engine": "ready",
+                "risk_scoring": "ready",
             },
         }
     )
