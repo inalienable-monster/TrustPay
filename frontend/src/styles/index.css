@@ -25,6 +25,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: Manrope, Inter, system-ui, -apple-system, sans-serif;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }

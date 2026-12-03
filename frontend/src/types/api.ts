@@ -7,10 +7,188 @@ export interface HealthResponse {
 export interface SystemStatusResponse {
   phase: string;
   api_version: string;
+  database_dialect: string;
   modules: {
     backend: string;
     database: string;
     ml_engine: string;
     risk_scoring: string;
+  };
+}
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  user: AuthUser;
+}
+
+export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
+export type AlertStatus = "OPEN" | "IN_REVIEW" | "APPROVED" | "ESCALATED" | "DISMISSED";
+
+export interface TransactionRecord {
+  transaction_id: number;
+  transaction_ref: string;
+  time_seconds: number;
+  amount: number;
+  currency: string;
+  channel: string;
+  merchant_name: string;
+  created_at: string;
+  prediction_id: number;
+  model_name: string;
+  fraud_probability: number;
+  fraud_probability_percent: number;
+  predicted_class: number;
+  predicted_label: string;
+  risk_level: RiskLevel;
+  suggested_action: string;
+  auto_decline_enabled: number | boolean;
+}
+
+export interface TransactionDetail extends TransactionRecord {
+  decision_threshold: number;
+  features: Record<string, number>;
+  limitations: string[];
+}
+
+export interface PredictResponse {
+  transaction_id: number;
+  transaction_ref: string;
+  prediction_id: number;
+  alert_id: number | null;
+  amount: number;
+  currency: string;
+  channel: string;
+  merchant_name: string;
+  fraud_probability: number;
+  fraud_probability_percent: number;
+  predicted_class: number;
+  predicted_label: string;
+  model_decision_threshold: number;
+  risk_level: RiskLevel;
+  suggested_action: string;
+  auto_decline_enabled: boolean;
+  thresholds_used: {
+    low_max: number;
+    medium_max: number;
+  };
+  model_info: {
+    selected_model: string;
+    pr_auc?: number;
+    roc_auc?: number;
+  };
+  limitations: string[];
+}
+
+export interface DashboardAnalytics {
+  total_transactions: number;
+  genuine_count: number;
+  fraud_count: number;
+  total_volume_amount: number;
+  average_fraud_probability_percent: number;
+  risk_distribution: {
+    LOW: number;
+    MEDIUM: number;
+    HIGH: number;
+  };
+  daily_series: Array<{
+    date: string;
+    total: number;
+    fraud: number;
+    high_risk: number;
+  }>;
+  alerts: {
+    total_alerts: number;
+    open_alerts_count: number;
+  };
+  model_info: {
+    selected_model: string;
+    tuned_threshold: number;
+    test_metrics: {
+      precision?: number;
+      recall?: number;
+      f1?: number;
+      roc_auc?: number;
+      pr_auc?: number;
+    };
+  };
+}
+
+export interface FraudAlertItem {
+  alert_id: number;
+  transaction_id: number;
+  transaction_ref: string;
+  amount: number;
+  currency: string;
+  channel: string;
+  merchant_name: string;
+  prediction_id: number;
+  fraud_probability_percent: number;
+  risk_level: "MEDIUM" | "HIGH";
+  status: AlertStatus;
+  review_notes: string | null;
+  reviewed_by_user_id: number | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface ModelComparisonEntry {
+  name: string;
+  best_params: Record<string, unknown>;
+  cv_pr_auc: number;
+  cv_f1_at_tuned_threshold: number;
+  tuned_threshold: number;
+  test_metrics: {
+    threshold: number;
+    precision: number;
+    recall: number;
+    f1: number;
+    roc_auc: number;
+    pr_auc: number;
+    confusion_matrix: {
+      tn: number;
+      fp: number;
+      fn: number;
+      tp: number;
+    };
+  };
+}
+
+export interface ModelAnalyticsResponse {
+  model_metadata: {
+    selected_model: string;
+    selection_criterion: string;
+    tuned_threshold: number;
+    cv_strategy: string;
+    test_set_rows: number;
+    test_set_fraud_count: number;
+    trained_at_utc: string;
+    selected_model_test_metrics: ModelComparisonEntry["test_metrics"];
+    all_models_comparison: ModelComparisonEntry[];
+  };
+  class_distribution: {
+    genuine_count: number;
+    genuine_percent: number;
+    fraud_count: number;
+    fraud_percent: number;
+  };
+  top_correlated_features: Array<{
+    feature: string;
+    pearson_r_with_class: number;
+  }>;
+  calibration: {
+    brier_score: number;
+    expected_calibration_error_ece: number;
+    provisional_band_evaluation?: Record<
+      string,
+      { count: number; fraud_count: number; observed_fraud_rate_percent: number }
+    >;
   };
 }

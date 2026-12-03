@@ -1,3 +1,4 @@
+import json
 from flask import current_app, g, jsonify, request
 
 from . import api_bp
@@ -54,6 +55,8 @@ def list_transactions():
     db = current_app.extensions["db"]
     risk_level = (request.args.get("risk_level") or "").strip().upper()
     search = (request.args.get("search") or "").strip()
+    start_date = (request.args.get("start_date") or "").strip()
+    end_date = (request.args.get("end_date") or "").strip()
     try:
         limit = min(max(int(request.args.get("limit", "25")), 1), 100)
         offset = max(int(request.args.get("offset", "0")), 0)
@@ -71,6 +74,14 @@ def list_transactions():
         where_clauses.append("(t.transaction_ref LIKE ? OR t.merchant_name LIKE ?)")
         like_val = f"%{search}%"
         params.extend([like_val, like_val])
+
+    if start_date:
+        where_clauses.append("SUBSTR(t.created_at, 1, 10) >= ?")
+        params.append(start_date[:10])
+
+    if end_date:
+        where_clauses.append("SUBSTR(t.created_at, 1, 10) <= ?")
+        params.append(end_date[:10])
 
     where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
 
@@ -121,3 +132,44 @@ def list_transactions():
             "offset": offset,
         }
     )
+
+
+@api_bp.get("/transactions/<int:tx_id>")
+@require_auth
+def get_transaction_detail(tx_id: int):
+    db = current_app.extensions["db"]
+    row = db.fetch_one(
+        """
+        SELECT
+          t.id AS transaction_id,
+          t.transaction_ref,
+          t.time_seconds,
+          t.amount,
+          t.currency,
+          t.channel,
+          t.merchant_name,
+          t.features_json,
+          t.created_at,
+          p.id AS prediction_id,
+          p.model_name,
+          p.fraud_probability,
+          p.fraud_probability_percent,
+          p.predicted_class,
+          p.predicted_label,
+          p.decision_threshold,
+          p.risk_level,
+          p.suggested_action,
+          p.auto_decline_enabled,
+          p.limitations_json
+        FROM transactions t
+        JOIN prediction_history p ON p.transaction_id = t.id
+        WHERE t.id = ?
+        """,
+        (tx_id,),
+    )
+    if row is None:
+        return jsonify({"error": "not_found", "message": f"Transaction {tx_id} not found."}), 404
+
+    row["features"] = json.loads(row.pop("features_json"))
+    row["limitations"] = json.loads(row.pop("limitations_json"))
+    return jsonify(row)

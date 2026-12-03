@@ -55,8 +55,12 @@ def verify_access_token(token: str) -> dict[str, Any] | None:
 def authenticate_user(username: str, password: str) -> dict[str, Any] | None:
     db = current_app.extensions["db"]
     user = db.fetch_one(
-        "SELECT id, username, email, password_hash, role, is_active FROM admin_users WHERE username = ?",
-        (username,),
+        """
+        SELECT id, username, email, password_hash, role, is_active
+        FROM admin_users
+        WHERE username = ? OR email = ?
+        """,
+        (username, username),
     )
     if user is None or not user["is_active"]:
         return None

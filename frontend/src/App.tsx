@@ -1,32 +1,52 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
-import { OverviewPage } from "./pages/OverviewPage";
-import { TransactionsPage } from "./pages/TransactionsPage";
-import { RiskEnginePage } from "./pages/RiskEnginePage";
-import { DesignSystemPage } from "./pages/DesignSystemPage";
+import { LoadingState } from "./components/ui/StateBlocks";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { DashboardPage } from "./pages/DashboardPage";
+import { FraudAlertsPage } from "./pages/FraudAlertsPage";
+import { LoginPage } from "./pages/LoginPage";
+import { RiskAnalyticsPage } from "./pages/RiskAnalyticsPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { TransactionAnalysisPage } from "./pages/TransactionAnalysisPage";
+import { TransactionHistoryPage } from "./pages/TransactionHistoryPage";
 import { apiClient } from "./services/apiClient";
 
 const routeMeta: Record<string, { title: string; subtitle: string }> = {
   "/": {
-    title: "System Overview",
-    subtitle: "Environment readiness and backend connectivity",
+    title: "Dashboard",
+    subtitle: "Live transaction monitoring, distributions, and daily volume",
+  },
+  "/analysis": {
+    title: "Transaction Analysis",
+    subtitle: "Real-time fraud scoring and decision-support assessment",
   },
   "/transactions": {
-    title: "Transactions",
-    subtitle: "Monitoring queue and analyst review foundation",
+    title: "Transaction History",
+    subtitle: "Searchable, paginated prediction archive and detail inspector",
   },
-  "/risk-engine": {
-    title: "Risk Engine",
-    subtitle: "Hybrid rule and ML scoring architecture",
+  "/alerts": {
+    title: "Fraud Alerts",
+    subtitle: "Medium and High-risk queue for analyst review",
   },
-  "/design-system": {
-    title: "Design System",
-    subtitle: "Tokens, typography, and static component library",
+  "/analytics": {
+    title: "Risk Analytics",
+    subtitle: "Model comparison, confusion matrix, ROC-AUC, and calibration",
+  },
+  "/settings": {
+    title: "Settings",
+    subtitle: "Admin profile, preferences, and session management",
   },
 };
 
-function AppShell() {
+function ProtectedShell() {
+  const { user, loading } = useAuth();
   const location = useLocation();
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
 
@@ -45,6 +65,18 @@ function AppShell() {
     };
   }, []);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+        <LoadingState message="Verifying TrustPay session..." />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
   const meta = routeMeta[location.pathname] ?? routeMeta["/"];
 
   return (
@@ -54,10 +86,13 @@ function AppShell() {
       apiHealthy={apiHealthy}
     >
       <Routes>
-        <Route path="/" element={<OverviewPage />} />
-        <Route path="/transactions" element={<TransactionsPage />} />
-        <Route path="/risk-engine" element={<RiskEnginePage />} />
-        <Route path="/design-system" element={<DesignSystemPage />} />
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/analysis" element={<TransactionAnalysisPage />} />
+        <Route path="/transactions" element={<TransactionHistoryPage />} />
+        <Route path="/alerts" element={<FraudAlertsPage />} />
+        <Route path="/analytics" element={<RiskAnalyticsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppLayout>
   );
@@ -65,9 +100,14 @@ function AppShell() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <AppShell />
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/*" element={<ProtectedShell />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
