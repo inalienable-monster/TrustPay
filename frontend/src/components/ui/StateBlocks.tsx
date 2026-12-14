@@ -37,7 +37,7 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="border border-[#fecaca] bg-[#fef2f2] rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="border border-[var(--status-high-border)] bg-[var(--status-high-bg)] rounded-md p-4 flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-statusHigh font-medium">{message}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>

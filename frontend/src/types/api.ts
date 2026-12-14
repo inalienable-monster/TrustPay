@@ -192,3 +192,14 @@ export interface ModelAnalyticsResponse {
     >;
   };
 }
+
+export interface AuditLogItem {
+  id: number;
+  actor_username: string | null;
+  action: string;
+  resource_type: string | null;
+  resource_id: string | null;
+  details_json: string | null;
+  ip_address: string | null;
+  created_at: string;
+}

@@ -65,8 +65,8 @@ export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
               className={({ isActive }) =>
                 `flex items-center gap-2.5 px-3 py-2 rounded-sm text-sm font-medium border ${
                   isActive
-                    ? "bg-[#eff6ff] text-accentPrimary border-[#bfdbfe]"
-                    : "text-textSecondary border-transparent hover:bg-subtle hover:text-textPrimary"
+                    ? "bg-accentSubtleBg text-accentPrimary border-accentSubtleBorder"
+                    : "text-textSecondary border-transparent hover:bg-hoverSurface hover:text-textPrimary"
                 }`
               }
             >

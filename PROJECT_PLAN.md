@@ -1,79 +1,68 @@
-# TrustPay — Project Plan
+# TrustPay — Project Plan & Live Phase Checklist
 
-## 1. Executive Summary
-
-TrustPay is a greenfield payment risk, fraud-detection, and trust-scoring platform. A Phase 0 audit of `c:\Users\HP\Desktop\TrustPay` confirmed that the workspace is currently empty (0 files, 0 subdirectories, no `.git` repository). This plan defines the target architecture, tooling prerequisites, and phase-wise development checklist from repository initialization through verified end-to-end delivery.
+**Tracking Rule:** `[ ]` = pending, `[x]` = implemented and verified via execution/tests.
 
 ---
 
-## 2. Repository & Environment Baseline (Observed in Phase 0)
+## PHASE 0 — REPOSITORY AUDIT AND PLANNING
+- [x] Workspace and Git status inspected (`c:\Users\HP\Desktop\TrustPay`)
+- [x] Architecture and layer responsibilities defined (`ARCHITECTURE.md`)
+- [x] Design system and strict No-Glow / No-Animation rule documented (`ARCHITECTURE.md`)
+- [x] Dataset sources and canonical schema documented (`DATASET_SOURCES.md`)
 
-| Item | Observed State | Action Required in Phase 1 |
-| :--- | :--- | :--- |
-| Workspace files | Empty (`0` files, `0` directories) | Scaffold directory structure |
-| Git repository | Not initialized (`no .git`) | Run `git init` and add `.gitignore` |
-| Python runtime | Python `3.15.2`, pip `26.2.2` | Create isolated `.venv` |
-| Node.js / npm | Not found in `PATH` | Install Node.js LTS (for frontend build) |
+## PHASE 1 — PROJECT SETUP AND DESIGN FOUNDATION
+- [x] React + Vite + TypeScript configured (`frontend/`)
+- [x] Tailwind CSS configured (`frontend/tailwind.config.js`)
+- [x] Flask backend configured (`backend/app/__init__.py`)
+- [x] Python `.venv` and dependencies installed (`backend/requirements.txt`, `frontend/package.json`)
+- [x] Global design tokens, typography, and layout foundation verified (`npm.cmd run build`, `pytest`)
 
----
+## PHASE 2 — DATASET ACQUISITION AND VALIDATION
+- [x] KaggleHub configured and `mlg-ulb/creditcardfraud` downloaded (`ml/download_datasets.py`)
+- [x] `data/raw/creditcard.csv` extracted and gitignored (`284,807` rows × `31` columns)
+- [x] Dataset schema, class counts (`284,315` genuine / `492` fraud), missing values (`0`), and duplicates (`1,081`) validated (`ml/validate_datasets.py`)
 
-## 3. Target Technology Stack
+## PHASE 3 — DATA PREPROCESSING AND EDA
+- [x] EDA statistics, report, and 5 PNG charts generated (`ml/eda.py`, `data/reports/eda/`)
+- [x] Exact duplicate rows (`1,081`) removed prior to splitting (`283,726` unique rows)
+- [x] Stratified 80/20 split created without SMOTE (`226,980` train / `56,746` test)
+- [x] `RobustScaler` fit on `X_train` only and saved (`ml/preprocess.py`, `ml/artifacts/preprocessor.joblib`, `test_preprocess.py`)
 
-- **Frontend:** React + TypeScript + Vite (strictly adhering to the No-Glow / No-Animation design system in `ARCHITECTURE.md`).
-- **Backend API:** Python + FastAPI + Pydantic v2 + SQLAlchemy (or SQLModel) + Uvicorn.
-- **ML & Risk Engine:** Python (`scikit-learn`, `pandas`, `numpy`, `joblib`) with deterministic rule-engine fallback and reason-code generation.
-- **Database:** SQLite for zero-config local development; PostgreSQL-compatible schema and migrations (Alembic) for production readiness.
-- **Testing & Quality:** `pytest` + `httpx` (backend/ML), `vitest` / TypeScript `tsc --noEmit` (frontend), `ruff` (Python linting).
+## PHASE 4 — MACHINE LEARNING MODEL DEVELOPMENT
+- [x] Logistic Regression, Decision Tree, Random Forest, and XGBoost trained with 3-fold Stratified CV + GridSearch (`ml/train.py`)
+- [x] SMOTE (`sampling_ratio=0.1`) applied strictly inside training folds
+- [x] Thresholds tuned on OOF CV and evaluated on untouched test set (`Random Forest` selected: `PR-AUC=0.8842`, `F1=0.8639`)
+- [x] Best model, metadata, comparison report, and 4 evaluation charts saved (`ml/artifacts/fraud_model.joblib`, `test_models.py`)
 
----
+## PHASE 5 — TRUSTPAY RISK SCORING ENGINE
+- [x] Reusable `RiskScoringEngine` implemented with strict input validation (`ml/risk_engine.py`)
+- [x] Configurable Low (`0–30%`), Medium (`>30–70%`), High (`>70%`) thresholds and decision-support actions implemented
+- [x] Probability calibration evaluated on test set (`Brier=0.001079`, `ECE=0.01348`, `05_calibration_curve.png`)
+- [x] All 3 risk bands, invalid inputs, and preprocessing consistency tested (`test_risk_engine.py`)
 
-## 4. Phase-Wise Development Checklist
+## PHASE 6 — BACKEND AND DATABASE DEVELOPMENT
+- [x] MySQL 8.0+ DDL schema created (`backend/db/schema.sql`)
+- [ ] Live MySQL Server connection verified *(Blocked: MySQL Server not running on `127.0.0.1:3306`; SQLite fallback active)*
+- [x] Auth (`login`, `logout`, `me`), password hashing, and token revocation implemented (`auth_service.py`)
+- [x] Prediction, history, dashboard analytics, alerts, alert review, and CSV/JSON export APIs tested (`test_api_endpoints.py`)
+- [x] API documentation created (`backend/API_DOCS.md`)
 
-### Phase 0 — Repository Audit and Project Planning (Current)
-- [x] Inspect all existing files and directories.
-- [x] Inspect `README.md` and existing documentation (none present).
-- [x] Inspect Git branch and working-tree status (uninitialized).
-- [x] Identify existing technologies, dependencies, reusable components, and gaps.
-- [x] Define final application architecture and layer responsibilities.
-- [x] Document the design system and strict no-glow/no-animation rule.
-- [x] Create `PROJECT_PLAN.md`, `PROGRESS.md`, `ARCHITECTURE.md`, and `DATASET_SOURCES.md`.
-- [ ] Obtain user approval on the Phase 0 audit report and plan.
+## PHASE 7 — TRUSTPAY FRONTEND DEVELOPMENT
+- [x] Global responsive layout, `Manrope` + `Inter` typography, and strict No-Glow / No-Animation CSS implemented
+- [x] All 7 pages built and connected to Flask APIs (`Login`, `Dashboard`, `Transaction Analysis`, `Transaction History`, `Fraud Alerts`, `Risk Analytics`, `Settings`)
+- [x] Frontend TypeScript check and Vite production build verified (`tsc --noEmit`, `vite build`)
 
-### Phase 1 — Repository & Environment Scaffolding
-- [ ] Initialize Git repository (`git init`) with `.gitignore` and `README.md`.
-- [ ] Create monorepo folder structure (`backend/`, `frontend/`, `ml/`, `data/`, `docs/`).
-- [ ] Set up Python virtual environment (`.venv`) and `backend/requirements.txt` / `pyproject.toml`.
-- [ ] Verify/install Node.js LTS and scaffold `frontend/` with React + TypeScript + Vite.
-- [ ] Configure environment variable templates (`.env.example`) without committing secrets.
+## PHASE 8 — FULL-STACK INTEGRATION
+- [x] End-to-end Vite-to-Flask-to-ML-to-DB flow verified with real ULB transactions
+- [x] Post-restart database persistence verified (`trustpay.db`)
 
-### Phase 2 — Database Schema & Core Backend Foundation
-- [ ] Define relational models: `users`, `merchants`, `transactions`, `risk_assessments`, `review_decisions`, `audit_logs`.
-- [ ] Set up Alembic migrations and local SQLite initialization script.
-- [ ] Implement FastAPI application skeleton, health endpoint (`/health`), structured logging, and CORS/security headers.
-- [ ] Implement authentication & role-based access control (analyst, admin).
+## PHASE 9 — TESTING, SECURITY AND QUALITY ASSURANCE
+- [x] Security, SQL injection, password hashing, and ML leakage tests passed (`20 passed in 4.39s`)
+- [x] Unused dead code removed (`DesignSystemPage.tsx`) and `TEST_REPORT.md` generated
+- [ ] Automated headless Chrome UI screenshots captured *(Blocked: Chrome `DevToolsActivePort` remote debugging not enabled on host)*
 
-### Phase 3 — Dataset Ingestion & ML Pipeline
-- [ ] Implement dataset download/preparation scripts per `DATASET_SOURCES.md` (with synthetic fallback generator).
-- [ ] Build canonical feature engineering pipeline (velocity, amount ratios, device/geo/time signals).
-- [ ] Train baseline fraud/trust scoring model, evaluate PR-AUC / ROC-AUC / F1, and serialize model artifact + metadata.
-- [ ] Implement explainability / reason-code mapper for each prediction.
-
-### Phase 4 — Risk Scoring Service & Backend APIs
-- [ ] Integrate ML inference + deterministic rule engine into a unified `RiskScoringService`.
-- [ ] Implement transaction submission & real-time scoring endpoint (`POST /api/v1/transactions/score`).
-- [ ] Implement transaction history, filtering, and detail endpoints (`GET /api/v1/transactions`).
-- [ ] Implement analyst review workflow endpoints (approve / flag / block + audit log).
-- [ ] Implement metrics & dashboard summary endpoints (`GET /api/v1/analytics/summary`).
-
-### Phase 5 — Frontend Application & Design System Implementation
-- [ ] Implement global CSS tokens enforcing the strict **No-Glow / No-Animation** rule.
-- [ ] Build core layout shell (static sidebar navigation, top header, tabular data views).
-- [ ] Build Live Transaction Simulator / Scorer form with instant risk breakdown & reason codes.
-- [ ] Build Transaction Queue & Analyst Case Review detail drawer/view.
-- [ ] Build Risk Analytics & Model Health overview (static charts/tables, zero animations).
-
-### Phase 6 — Testing, Verification & Hardening
-- [ ] Write unit and integration tests for backend endpoints, rule engine, and ML inference.
-- [ ] Run frontend type-checking, build verification, and UI compliance check (verify zero animations/glows).
-- [ ] Run end-to-end smoke test across Frontend -> Backend -> ML -> Database.
-- [ ] Update `README.md` and `PROGRESS.md` with verified run instructions and test results.
+## PHASE 10 — DOCUMENTATION AND DEPLOYMENT READINESS
+- [x] Complete `README.md`, `docs/DEMO_GUIDE.md`, `docs/DEPLOYMENT.md`, and `backend/wsgi.py` created
+- [x] Secrets hygiene (`git ls-files`) and local production build (`vite build`) verified
+- [ ] Push Phase 10 documentation to GitHub *(Pending explicit user permission)*
+- [ ] Production deployment *(Pending explicit user permission)*

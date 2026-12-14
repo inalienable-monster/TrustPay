@@ -1,21 +1,24 @@
 :root {
-  /* Surface & Canvas Tokens */
-  --bg-canvas: #f8fafc;
+  /* Subtle White Ambient Light Theme */
+  --bg-canvas: #fafafa;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
+  --bg-subtle: #f4f4f5;
+  --bg-hover: #f4f4f5;
 
   /* Border Tokens */
-  --border-default: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-default: #e4e4e7;
+  --border-strong: #d4d4d8;
 
   /* Typography Tokens */
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
 
   /* Brand & Action Tokens */
   --accent-primary: #1d4ed8;
   --accent-primary-hover: #1e40af;
+  --accent-subtle-bg: #eff6ff;
+  --accent-subtle-border: #bfdbfe;
 
   /* Semantic Risk Status Tokens */
   --status-low: #15803d;
@@ -29,4 +32,40 @@
   --status-high: #b91c1c;
   --status-high-bg: #fef2f2;
   --status-high-border: #fecaca;
+}
+
+.dark {
+  /* Synchronized Dark Mode Theme */
+  --bg-canvas: #09090b;
+  --bg-surface: #111114;
+  --bg-subtle: #18181b;
+  --bg-hover: #1f1f23;
+
+  /* Border Tokens */
+  --border-default: #27272a;
+  --border-strong: #3f3f46;
+
+  /* Typography Tokens */
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Brand & Action Tokens */
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
+  --accent-subtle-bg: #172554;
+  --accent-subtle-border: #1e40af;
+
+  /* Semantic Risk Status Tokens */
+  --status-low: #4ade80;
+  --status-low-bg: #052e16;
+  --status-low-border: #166534;
+
+  --status-medium: #fbbf24;
+  --status-medium-bg: #451a03;
+  --status-medium-border: #92400e;
+
+  --status-high: #f87171;
+  --status-high-bg: #450a0a;
+  --status-high-border: #991b1b;
 }

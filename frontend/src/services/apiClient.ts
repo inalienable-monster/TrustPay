@@ -1,4 +1,5 @@
 import type {
+  AuditLogItem,
   AuthUser,
   DashboardAnalytics,
   FraudAlertItem,
@@ -123,6 +124,9 @@ export const apiClient = {
   },
 
   getModelAnalytics: () => request<ModelAnalyticsResponse>("/analytics/models"),
+
+  getAuditLogs: (limit = 12) =>
+    request<{ items: AuditLogItem[]; total: number }>(`/audit-logs?limit=${limit}`),
 
   getAlerts: (params?: { status?: string; risk_level?: string }) => {
     const qs = new URLSearchParams();

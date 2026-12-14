@@ -14,6 +14,37 @@ function buildZeroFeatures(): Record<string, string> {
   return out;
 }
 
+const MEDIUM_RISK_PRESET: Record<string, string> = {
+  V1: "0.5033",
+  V2: "0.9301",
+  V3: "-0.8575",
+  V4: "2.0429",
+  V5: "-1.5059",
+  V6: "-1.0002",
+  V7: "-1.9914",
+  V8: "0.4606",
+  V9: "-1.1241",
+  V10: "-1.9746",
+  V11: "2.9461",
+  V12: "-2.1499",
+  V13: "-0.6465",
+  V14: "-2.2388",
+  V15: "0.2917",
+  V16: "-2.2133",
+  V17: "-5.4",
+  V18: "-1.4454",
+  V19: "0.3681",
+  V20: "0.1667",
+  V21: "0.3799",
+  V22: "-0.0622",
+  V23: "-0.0122",
+  V24: "0.4798",
+  V25: "0.5319",
+  V26: "-0.4413",
+  V27: "0.4608",
+  V28: "0.22",
+};
+
 const HIGH_RISK_PRESET: Record<string, string> = {
   ...buildZeroFeatures(),
   V1: "-2.3122",
@@ -58,6 +89,15 @@ export function TransactionAnalysisPage() {
     setTimeVal("84723.5");
     setAmountVal("24.50");
     setVFeatures(buildZeroFeatures());
+    setError(null);
+  };
+
+  const loadMediumPreset = () => {
+    setMerchantName("Metro Electronics Mart");
+    setChannel("CARD_ONLINE");
+    setTimeVal("339.0");
+    setAmountVal("2.00");
+    setVFeatures(MEDIUM_RISK_PRESET);
     setError(null);
   };
 
@@ -139,6 +179,9 @@ export function TransactionAnalysisPage() {
               <Button type="button" variant="secondary" size="sm" onClick={loadLowPreset}>
                 Low-Risk Preset
               </Button>
+              <Button type="button" variant="secondary" size="sm" onClick={loadMediumPreset}>
+                Medium-Risk Preset
+              </Button>
               <Button type="button" variant="secondary" size="sm" onClick={loadHighPreset}>
                 High-Risk Preset
               </Button>
@@ -147,7 +190,7 @@ export function TransactionAnalysisPage() {
         >
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
             {error && (
-              <div className="border border-[#fecaca] bg-[#fef2f2] text-statusHigh rounded-sm p-3 text-xs font-medium">
+              <div className="border border-[var(--status-high-border)] bg-[var(--status-high-bg)] text-statusHigh rounded-sm p-3 text-xs font-medium">
                 {error}
               </div>
             )}

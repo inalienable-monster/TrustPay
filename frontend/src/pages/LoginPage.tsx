@@ -66,7 +66,7 @@ export function LoginPage() {
         >
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             {error && (
-              <div className="border border-[#fecaca] bg-[#fef2f2] text-statusHigh rounded-sm p-3 text-xs font-medium">
+              <div className="border border-[var(--status-high-border)] bg-[var(--status-high-bg)] text-statusHigh rounded-sm p-3 text-xs font-medium">
                 {error}
               </div>
             )}

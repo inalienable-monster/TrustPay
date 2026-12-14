@@ -1,7 +1,8 @@
-import { Menu, LogOut } from "lucide-react";
+import { Menu, LogOut, Sun, Moon, Monitor } from "lucide-react";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 interface HeaderProps {
   title: string;
@@ -17,6 +18,11 @@ export function Header({
   onOpenMobileMenu,
 }: HeaderProps) {
   const { user, logout } = useAuth();
+  const { mode, cycleMode } = useTheme();
+
+  const ThemeIcon = mode === "light" ? Sun : mode === "dark" ? Moon : Monitor;
+  const themeLabel =
+    mode === "light" ? "Light" : mode === "dark" ? "Dark" : "System";
 
   return (
     <header className="h-14 bg-surface border-b border-borderDefault px-4 md:px-6 flex items-center justify-between gap-4">
@@ -24,7 +30,7 @@ export function Header({
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="md:hidden p-1.5 border border-borderDefault rounded-sm text-textSecondary hover:text-textPrimary"
+          className="md:hidden p-1.5 border border-borderDefault rounded-sm text-textSecondary hover:bg-hoverSurface hover:text-textPrimary"
           aria-label="Open navigation"
         >
           <Menu className="w-4 h-4" />
@@ -41,7 +47,17 @@ export function Header({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2.5 shrink-0">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={cycleMode}
+          title={`Theme: ${themeLabel} (click to switch)`}
+        >
+          <ThemeIcon className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">{themeLabel}</span>
+        </Button>
+
         {apiHealthy === null ? (
           <Badge tone="neutral">API: Checking</Badge>
         ) : apiHealthy ? (

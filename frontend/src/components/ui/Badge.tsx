@@ -10,10 +10,12 @@ interface BadgeProps {
 
 const toneClasses: Record<BadgeTone, string> = {
   neutral: "bg-subtle text-textSecondary border-borderDefault",
-  low: "bg-[#f0fdf4] text-statusLow border-[#bbf7d0]",
-  medium: "bg-[#fffbeb] text-statusMedium border-[#fde68a]",
-  high: "bg-[#fef2f2] text-statusHigh border-[#fecaca]",
-  accent: "bg-[#eff6ff] text-accentPrimary border-[#bfdbfe]",
+  low: "bg-[var(--status-low-bg)] text-statusLow border-[var(--status-low-border)]",
+  medium:
+    "bg-[var(--status-medium-bg)] text-statusMedium border-[var(--status-medium-border)]",
+  high: "bg-[var(--status-high-bg)] text-statusHigh border-[var(--status-high-border)]",
+  accent:
+    "bg-[var(--accent-subtle-bg)] text-accentPrimary border-[var(--accent-subtle-border)]",
 };
 
 export function Badge({
