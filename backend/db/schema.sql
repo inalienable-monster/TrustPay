@@ -85,3 +85,18 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_audit_user FOREIGN KEY (actor_user_id) REFERENCES admin_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS security_inspections (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  inspection_type VARCHAR(16) NOT NULL,
+  target_summary VARCHAR(255) NOT NULL,
+  safe_score DECIMAL(5,2) NOT NULL,
+  verdict VARCHAR(16) NOT NULL,
+  violation_count INT NOT NULL DEFAULT 0,
+  violations_json TEXT NOT NULL,
+  predicted_issues_json TEXT NOT NULL,
+  metadata_json TEXT NULL,
+  created_by_user_id INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_inspections_user FOREIGN KEY (created_by_user_id) REFERENCES admin_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;

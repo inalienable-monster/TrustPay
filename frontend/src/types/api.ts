@@ -45,6 +45,8 @@ export interface TransactionRecord {
   model_name: string;
   fraud_probability: number;
   fraud_probability_percent: number;
+  safe_payment_score?: number;
+  safety_verdict?: "SAFE" | "CAUTION" | "UNSAFE";
   predicted_class: number;
   predicted_label: string;
   risk_level: RiskLevel;
@@ -69,6 +71,8 @@ export interface PredictResponse {
   merchant_name: string;
   fraud_probability: number;
   fraud_probability_percent: number;
+  safe_payment_score?: number;
+  safety_verdict?: "SAFE" | "CAUTION" | "UNSAFE";
   predicted_class: number;
   predicted_label: string;
   model_decision_threshold: number;
@@ -93,6 +97,7 @@ export interface DashboardAnalytics {
   fraud_count: number;
   total_volume_amount: number;
   average_fraud_probability_percent: number;
+  average_safe_payment_score?: number;
   risk_distribution: {
     LOW: number;
     MEDIUM: number;
@@ -202,4 +207,78 @@ export interface AuditLogItem {
   details_json: string | null;
   ip_address: string | null;
   created_at: string;
+}
+
+export type InspectionVerdict = "SAFE" | "CAUTION" | "UNSAFE";
+
+export interface InspectorViolation {
+  code: string;
+  severity: "HIGH" | "MEDIUM" | "LOW";
+  title: string;
+  description: string;
+  remediation: string;
+  penalty: number;
+}
+
+export interface PredictedIssue {
+  issue_code: string;
+  title: string;
+  likelihood: "HIGH" | "MEDIUM" | "LOW";
+  timeframe: string;
+  impact: string;
+  preventive_action: string;
+}
+
+export interface QrInspectionResponse {
+  inspection_id: number;
+  inspection_type: "QR";
+  qr_payload_preview: string;
+  safe_score: number;
+  verdict: InspectionVerdict;
+  violation_count: number;
+  violations: InspectorViolation[];
+  predicted_issues: PredictedIssue[];
+  parsed_fields: Record<string, string | null>;
+}
+
+export interface ServerInspectionResponse {
+  inspection_id: number;
+  inspection_type: "SERVER";
+  server_url: string;
+  safe_score: number;
+  verdict: InspectionVerdict;
+  violation_count: number;
+  violations: InspectorViolation[];
+  predicted_issues: PredictedIssue[];
+  telemetry: {
+    scheme: string;
+    host: string;
+    tls_version: string;
+    latency_ms: number | null;
+    error_rate_percent: number | null;
+    pci_dss_compliant: boolean;
+    probe: Record<string, unknown>;
+  };
+}
+
+export interface InspectionHistoryItem {
+  inspection_id: number;
+  inspection_type: "QR" | "SERVER";
+  target_summary: string;
+  safe_score: number;
+  verdict: InspectionVerdict;
+  violation_count: number;
+  violations: InspectorViolation[];
+  predicted_issues: PredictedIssue[];
+  created_at: string;
+}
+
+export interface InspectionHistoryResponse {
+  items: InspectionHistoryItem[];
+  summary: {
+    total_inspections: number;
+    average_safe_score: number;
+    total_violations: number;
+    unsafe_count: number;
+  };
 }

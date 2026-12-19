@@ -86,6 +86,12 @@ def dashboard_analytics():
             )
             if totals
             else 0.0,
+            "average_safe_payment_score": round(
+                max(0.0, min(100.0, 100.0 - float(totals["average_fraud_probability_percent"]))),
+                2,
+            )
+            if totals and int(totals["total_transactions"]) > 0
+            else 100.0,
             "risk_distribution": {
                 "LOW": int(totals["low_risk_count"]) if totals else 0,
                 "MEDIUM": int(totals["medium_risk_count"]) if totals else 0,

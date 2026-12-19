@@ -294,6 +294,17 @@ export function TransactionAnalysisPage() {
           ) : (
             <div className="space-y-4 text-sm">
               <div className="flex items-center justify-between border-b border-borderDefault pb-3">
+                <span className="text-textSecondary">Safe Payment Score</span>
+                <span className="font-mono text-lg font-bold tabular-nums text-textPrimary">
+                  {(
+                    result.safe_payment_score ??
+                    Math.max(0, 100 - result.fraud_probability_percent)
+                  ).toFixed(2)}{" "}
+                  / 100
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between border-b border-borderDefault pb-3">
                 <span className="text-textSecondary">Risk Category</span>
                 <Badge tone={riskTone[result.risk_level]}>
                   {result.risk_level} RISK

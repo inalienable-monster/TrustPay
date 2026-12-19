@@ -124,6 +124,10 @@ def list_transactions():
         tuple(params),
     )
 
+    for row in rows:
+        prob_pct = float(row.get("fraud_probability_percent") or 0.0)
+        row["safe_payment_score"] = round(max(0.0, min(100.0, 100.0 - prob_pct)), 2)
+
     return jsonify(
         {
             "items": rows,
@@ -172,4 +176,6 @@ def get_transaction_detail(tx_id: int):
 
     row["features"] = json.loads(row.pop("features_json"))
     row["limitations"] = json.loads(row.pop("limitations_json"))
+    prob_pct = float(row.get("fraud_probability_percent") or 0.0)
+    row["safe_payment_score"] = round(max(0.0, min(100.0, 100.0 - prob_pct)), 2)
     return jsonify(row)

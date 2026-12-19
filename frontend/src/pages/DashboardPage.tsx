@@ -40,11 +40,11 @@ const recentColumns: TableColumn<TransactionRecord>[] = [
   },
   {
     key: "prob",
-    header: "Fraud Prob.",
+    header: "Safe Score",
     align: "right",
     render: (row) => (
       <span className="font-mono tabular-nums">
-        {row.fraud_probability_percent.toFixed(2)}%
+        {(row.safe_payment_score ?? Math.max(0, 100 - row.fraud_probability_percent)).toFixed(1)}/100
       </span>
     ),
   },

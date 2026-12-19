@@ -172,10 +172,16 @@ class RiskScoringEngine:
             risk_level = "HIGH"
 
         predicted_fraud = bool(prob >= self.model_decision_threshold)
+        safe_payment_score = round((1.0 - prob) * 100.0, 2)
+        safety_verdict = (
+            "SAFE" if risk_level == "LOW" else ("CAUTION" if risk_level == "MEDIUM" else "UNSAFE")
+        )
 
         return {
             "fraud_probability": round(prob, 6),
             "fraud_probability_percent": round(prob * 100.0, 2),
+            "safe_payment_score": safe_payment_score,
+            "safety_verdict": safety_verdict,
             "predicted_class": 1 if predicted_fraud else 0,
             "predicted_label": "FRAUD_SIGNAL" if predicted_fraud else "GENUINE_SIGNAL",
             "model_decision_threshold": self.model_decision_threshold,

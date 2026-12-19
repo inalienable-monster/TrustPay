@@ -4,9 +4,12 @@ import type {
   DashboardAnalytics,
   FraudAlertItem,
   HealthResponse,
+  InspectionHistoryResponse,
   LoginResponse,
   ModelAnalyticsResponse,
   PredictResponse,
+  QrInspectionResponse,
+  ServerInspectionResponse,
   SystemStatusResponse,
   TransactionDetail,
   TransactionRecord,
@@ -146,6 +149,41 @@ export const apiClient = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  inspectQr: (payload: {
+    qr_payload: string;
+    expected_merchant?: string;
+    expected_amount?: number;
+    expected_currency?: string;
+  }) =>
+    request<QrInspectionResponse>("/inspector/qr", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  inspectServer: (payload: {
+    server_url: string;
+    tls_version?: string;
+    latency_ms?: number;
+    error_rate_percent?: number;
+    pci_dss_compliant?: boolean;
+    security_headers_present?: boolean;
+    live_probe?: boolean;
+  }) =>
+    request<ServerInspectionResponse>("/inspector/server", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getInspectionHistory: (params?: { type?: "QR" | "SERVER"; limit?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.type) qs.set("type", params.type);
+    if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+    const query = qs.toString();
+    return request<InspectionHistoryResponse>(
+      `/inspector/history${query ? `?${query}` : ""}`
+    );
+  },
 
   downloadCsvReport: async () => {
     const token = getStoredToken();

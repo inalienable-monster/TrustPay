@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   ShieldAlert,
   BarChart3,
+  QrCode,
   Settings,
   ShieldCheck,
   X,
@@ -16,6 +17,7 @@ const navItems = [
   { to: "/transactions", label: "Transaction History", icon: ArrowLeftRight },
   { to: "/alerts", label: "Fraud Alerts", icon: ShieldAlert },
   { to: "/analytics", label: "Risk Analytics", icon: BarChart3 },
+  { to: "/inspector", label: "QR & Server Inspector", icon: QrCode },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

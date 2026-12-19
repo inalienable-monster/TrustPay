@@ -202,6 +202,22 @@ class DatabaseManager:
                   FOREIGN KEY (actor_user_id) REFERENCES admin_users(id) ON DELETE SET NULL
                 )
                 """,
+                """
+                CREATE TABLE IF NOT EXISTS security_inspections (
+                  id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  inspection_type TEXT NOT NULL,
+                  target_summary TEXT NOT NULL,
+                  safe_score REAL NOT NULL,
+                  verdict TEXT NOT NULL,
+                  violation_count INTEGER NOT NULL DEFAULT 0,
+                  violations_json TEXT NOT NULL,
+                  predicted_issues_json TEXT NOT NULL,
+                  metadata_json TEXT NULL,
+                  created_by_user_id INTEGER NULL,
+                  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  FOREIGN KEY (created_by_user_id) REFERENCES admin_users(id) ON DELETE SET NULL
+                )
+                """,
             ]
             with self.connection() as conn:
                 for stmt in ddl_statements:

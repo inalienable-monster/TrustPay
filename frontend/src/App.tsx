@@ -14,6 +14,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { FraudAlertsPage } from "./pages/FraudAlertsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RiskAnalyticsPage } from "./pages/RiskAnalyticsPage";
+import { SecurityInspectorPage } from "./pages/SecurityInspectorPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TransactionAnalysisPage } from "./pages/TransactionAnalysisPage";
 import { TransactionHistoryPage } from "./pages/TransactionHistoryPage";
@@ -39,6 +40,10 @@ const routeMeta: Record<string, { title: string; subtitle: string }> = {
   "/analytics": {
     title: "Risk Analytics",
     subtitle: "Model comparison, confusion matrix, ROC-AUC, and calibration",
+  },
+  "/inspector": {
+    title: "QR & Server Inspector",
+    subtitle: "Violation detection and predictive risk forecasting for QR and payment servers",
   },
   "/settings": {
     title: "Settings",
@@ -92,6 +97,7 @@ function ProtectedShell() {
         <Route path="/transactions" element={<TransactionHistoryPage />} />
         <Route path="/alerts" element={<FraudAlertsPage />} />
         <Route path="/analytics" element={<RiskAnalyticsPage />} />
+        <Route path="/inspector" element={<SecurityInspectorPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
